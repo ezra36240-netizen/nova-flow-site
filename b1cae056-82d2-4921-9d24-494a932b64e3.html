@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaFlow AI — Turn Missed Calls Into Booked Customers</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050814;--bg2:#080d1f;--surface:#0d1430;--border:rgba(99,120,255,0.15);--blue:#4f6fff;--purple:#9b5de5;--cyan:#00d4ff;--green:#00e676;--wa:#25D366;--text:#f0f4ff;--muted:#7a86b0;--grad:linear-gradient(135deg,#4f6fff,#9b5de5);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;background:rgba(5,8,20,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:28px;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-cta{background:var(--grad);color:#fff;border:none;padding:10px 22px;border-radius:8px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:opacity .2s;}
+.nav-cta:hover{opacity:.85;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 5% 80px;position:relative;overflow:hidden;}
+.glow{position:absolute;border-radius:50%;pointer-events:none;}
+.glow1{width:700px;height:700px;background:radial-gradient(ellipse,rgba(79,111,255,0.18) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);}
+.glow2{width:400px;height:400px;background:radial-gradient(ellipse,rgba(155,93,229,0.12) 0%,transparent 70%);top:20%;right:5%;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(79,111,255,0.12);border:1px solid rgba(79,111,255,0.3);border-radius:100px;padding:6px 18px;font-size:13px;color:var(--blue);margin-bottom:28px;}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.hero h1{font-size:clamp(36px,5.5vw,72px);font-weight:800;line-height:1.08;letter-spacing:-2px;margin-bottom:24px;}
+.grad-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:560px;line-height:1.75;margin-bottom:40px;}
+.btn-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{background:var(--grad);color:#fff;border:none;padding:15px 32px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:transform .2s,opacity .2s;}
+.btn-primary:hover{transform:translateY(-2px);opacity:.9;}
+.btn-wa{background:#25D366;color:#fff;border:none;padding:15px 32px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:transform .2s,opacity .2s;display:flex;align-items:center;gap:8px;}
+.btn-wa:hover{transform:translateY(-2px);opacity:.9;}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);padding:15px 32px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:600;font-size:15px;cursor:pointer;transition:border-color .2s;}
+.btn-outline:hover{border-color:var(--blue);}
+.hero-stats{display:flex;gap:44px;margin-top:68px;flex-wrap:wrap;justify-content:center;}
+.stat-num{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-label{font-size:13px;color:var(--muted);margin-top:3px;}
+
+/* SECTIONS */
+section{padding:96px 5%;}
+.sec-tag{display:inline-block;background:rgba(79,111,255,0.1);border:1px solid rgba(79,111,255,0.25);border-radius:6px;padding:4px 14px;font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:14px;}
+.sec-title{font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:14px;}
+.sec-sub{font-size:17px;color:var(--muted);line-height:1.7;max-width:560px;}
+.center{text-align:center;}.center .sec-sub{margin:0 auto;}
+
+/* PROBLEM */
+.prob-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:56px;}
+.prob-card{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:16px;padding:26px;transition:border-color .2s;}
+.prob-card:hover{border-color:rgba(155,93,229,0.35);}
+.prob-icon{font-size:26px;margin-bottom:14px;}
+.prob-card h3{font-size:17px;font-weight:700;margin-bottom:8px;}
+.prob-card p{font-size:14px;color:var(--muted);line-height:1.6;}
+.loss{color:#ff4d6d;font-weight:600;}
+
+/* SOLUTION */
+.sol-wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:56px;}
+.sol-list{display:flex;flex-direction:column;gap:18px;}
+.sol-item{display:flex;gap:14px;align-items:flex-start;}
+.sol-icon{width:40px;height:40px;border-radius:10px;background:rgba(79,111,255,0.14);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.sol-item h4{font-size:15px;font-weight:700;margin-bottom:3px;}
+.sol-item p{font-size:13px;color:var(--muted);line-height:1.55;}
+.chat-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;position:relative;overflow:hidden;}
+.chat-box::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:radial-gradient(ellipse,rgba(79,111,255,0.15),transparent 70%);}
+.chat-label-top{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;}
+.bubble{border-radius:12px;padding:11px 15px;font-size:13px;margin-bottom:10px;max-width:88%;line-height:1.5;}
+.bubble.in{background:rgba(79,111,255,0.12);border:1px solid rgba(79,111,255,0.2);border-radius:12px 12px 12px 3px;}
+.bubble.out{background:rgba(37,211,102,0.1);border:1px solid rgba(37,211,102,0.2);border-radius:12px 12px 3px 12px;margin-left:auto;}
+.bubble-who{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.live-badge{display:flex;align-items:center;gap:7px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 2s infinite;}
+
+/* HOW IT WORKS */
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:60px;position:relative;}
+.steps-grid::before{content:'';position:absolute;top:28px;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,rgba(79,111,255,0.4),transparent);}
+.step{text-align:center;padding:0 16px;position:relative;}
+.step-circle{width:56px;height:56px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin:0 auto 20px;position:relative;z-index:1;}
+.step-title{font-size:15px;font-weight:700;margin-bottom:8px;}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.55;}
+
+/* VIDEO DEMO */
+.video-wrap{position:relative;max-width:780px;margin:40px auto 0;border-radius:20px;overflow:hidden;border:1px solid var(--border);background:var(--surface);}
+.video-thumb{width:100%;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(135deg,rgba(79,111,255,0.08),rgba(155,93,229,0.06));cursor:pointer;position:relative;}
+.video-thumb::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(79,111,255,0.1),transparent 70%);}
+.play-btn{width:72px;height:72px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;z-index:1;transition:transform .2s;}
+.play-btn:hover{transform:scale(1.1);}
+.video-caption{font-size:15px;color:var(--muted);position:relative;z-index:1;max-width:460px;padding:0 20px;line-height:1.5;text-align:center;}
+/* GUARANTEE */
+.guarantee-inner{max-width:680px;margin:40px auto 0;background:linear-gradient(135deg,rgba(79,111,255,0.08),rgba(155,93,229,0.06));border:1px solid rgba(79,111,255,0.3);border-radius:20px;padding:40px;text-align:center;}
+.guarantee-icon{font-size:48px;margin-bottom:16px;}
+.guarantee-title{font-size:24px;font-weight:800;margin-bottom:12px;}
+.guarantee-text{font-size:15px;color:var(--muted);line-height:1.7;max-width:500px;margin:0 auto;}
+/* TRUST */
+.trust-logos{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:48px;}
+.trust-pill{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:10px 22px;font-size:14px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;transition:border-color .2s;}
+.trust-pill:hover{border-color:var(--blue);color:var(--text);}
+.trust-pill span{font-size:16px;}
+.trust-note{text-align:center;font-size:13px;color:var(--muted);margin-top:24px;}
+
+/* NICHES */
+.niche-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:52px;}
+.niche{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 16px;text-align:center;transition:border-color .2s,transform .2s;}
+.niche:hover{border-color:var(--blue);transform:translateY(-3px);}
+.niche-icon{font-size:28px;margin-bottom:10px;}
+.niche-name{font-size:13px;font-weight:600;}
+
+/* PRICING */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px;max-width:920px;margin-left:auto;margin-right:auto;}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:30px;position:relative;transition:border-color .2s,transform .2s;}
+.price-card:hover{transform:translateY(-4px);}
+.price-card.popular{border-color:var(--blue);background:linear-gradient(160deg,rgba(79,111,255,0.09),rgba(155,93,229,0.06));}
+.pop-tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;font-size:11px;font-weight:700;padding:4px 16px;border-radius:100px;white-space:nowrap;font-family:'Syne',sans-serif;}
+.price-name{font-size:15px;font-weight:700;margin-bottom:6px;}
+.price-desc{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.5;}
+.price-setup{font-size:13px;color:var(--muted);margin-bottom:6px;}
+.price-setup span{color:var(--text);font-weight:600;}
+.price-monthly{font-size:42px;font-weight:800;font-family:'Syne',sans-serif;line-height:1;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.price-period{font-size:14px;color:var(--muted);margin-bottom:22px;}
+.price-divider{height:1px;background:var(--border);margin:20px 0;}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.price-features li{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);}
+.price-features li::before{content:'✓';color:var(--cyan);font-weight:700;flex-shrink:0;}
+.price-btn{margin-top:22px;width:100%;padding:13px;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s;border:1px solid var(--border);background:transparent;color:var(--text);}
+.price-card.popular .price-btn{background:var(--grad);border:none;color:#fff;}
+.price-btn:hover{border-color:var(--blue);}
+
+/* CASE STUDY */
+.case-inner{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:52px;display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;margin-top:52px;}
+.case-label{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.case-quote{font-size:19px;font-weight:500;line-height:1.65;font-style:italic;margin-bottom:22px;}
+.author{display:flex;align-items:center;gap:14px;}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;}
+.author-name{font-weight:600;font-size:14px;}
+.author-role{font-size:12px;color:var(--muted);}
+.case-results-label{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;}
+.case-nums{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.case-num-card{background:rgba(79,111,255,0.08);border:1px solid rgba(79,111,255,0.15);border-radius:14px;padding:18px;}
+.case-big{font-size:30px;font-weight:800;font-family:'Syne',sans-serif;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.case-lbl{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:12px;margin-top:56px;max-width:720px;margin-left:auto;margin-right:auto;}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s;}
+.faq-item:hover{border-color:rgba(79,111,255,0.3);}
+.faq-q{padding:20px 24px;font-size:15px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+.faq-arrow{font-size:12px;color:var(--muted);transition:transform .3s;flex-shrink:0;}
+.faq-item.open .faq-arrow{transform:rotate(180deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s;}
+.faq-item.open .faq-a{max-height:200px;padding:0 24px 20px;}
+.faq-a p{font-size:14px;color:var(--muted);line-height:1.65;}
+
+/* CTA */
+.cta-section{text-align:center;position:relative;overflow:hidden;}
+.cta-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(79,111,255,0.18),transparent 65%);}
+.cta-section h2{font-size:clamp(34px,5vw,62px);font-weight:800;letter-spacing:-1.5px;margin-bottom:18px;}
+.cta-section p{font-size:17px;color:var(--muted);max-width:480px;margin:0 auto 36px;line-height:1.65;}
+.cta-note{margin-top:18px;font-size:13px;color:var(--muted);}
+
+/* WA FLOAT */
+.wa-float{position:fixed;bottom:28px;right:28px;z-index:200;background:#25D366;color:#fff;border:none;border-radius:100px;padding:14px 22px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(37,211,102,0.35);transition:transform .2s,opacity .2s;}
+.wa-float:hover{transform:translateY(-3px);opacity:.95;}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:52px 5% 36px;}
+.footer-inner{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;margin-bottom:40px;}
+.footer-brand .logo{font-size:20px;display:block;margin-bottom:14px;}
+.footer-brand p{font-size:13px;color:var(--muted);line-height:1.65;max-width:240px;}
+.foot-col h4{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.foot-col a{color:var(--muted);text-decoration:none;font-size:13px;transition:color .2s;}
+.foot-col a:hover{color:var(--text);}
+.footer-bottom{border-top:1px solid var(--border);padding-top:28px;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+
+.fade{opacity:0;transform:translateY(28px);transition:opacity .6s,transform .6s;}
+.fade.show{opacity:1;transform:none;}
+
+@media(max-width:860px){
+  .sol-wrap,.case-inner,.price-grid,.footer-inner{grid-template-columns:1fr;}
+  .steps-grid{grid-template-columns:1fr 1fr;}.steps-grid::before{display:none;}
+  .nav-links{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">NovaFlow AI</div>
+  <ul class="nav-links">
+    <li><a href="#how">Cómo Funciona</a></li>
+    <li><a href="#pricing">Precios</a></li>
+    <li><a href="#faq">Preguntas</a></li>
+  </ul>
+  <button class="nav-cta" onclick="window.open('https://wa.me/50766611817','_blank')">💬 Escríbenos</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="glow glow1"></div>
+  <div class="glow glow2"></div>
+  <div class="hero-badge"><span class="badge-dot"></span>Automatización con IA para Negocios en Panamá</div>
+  <h1>Convierte Llamadas y Mensajes de WhatsApp<br><span class="grad-text">En Clientes Con Cita — Automáticamente</span></h1>
+  <p>NovaFlow AI instala sistemas de IA que responden al instante cada llamada, mensaje de WhatsApp y consulta del sitio web — capturando prospectos y agendando citas las 24/7.</p>
+  <div class="btn-row">
+    <button class="btn-wa" onclick="window.open('https://wa.me/50766611817','_blank')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Escríbenos por WhatsApp
+    </button>
+    <button class="btn-outline" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">Ver Cómo Funciona</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Siempre activo</div></div>
+    <div class="stat"><div class="stat-num">48h</div><div class="stat-label">Tiempo de configuración</div></div>
+    <div class="stat"><div class="stat-num">4 seg</div><div class="stat-label">Tiempo de respuesta</div></div>
+    <div class="stat"><div class="stat-num">$0</div><div class="stat-label">Prospectos perdidos</div></div>
+  </div>
+</section>
+
+<!-- VIDEO DEMO -->
+<section style="padding:80px 5%;" class="fade">
+  <div class="center">
+    <div class="sec-tag">Míralo en Acción</div>
+    <h2 class="sec-title">Ve NovaFlow AI en Acción</h2>
+    <p class="sec-sub">Mira cómo NovaFlow AI responde mensajes de WhatsApp y agenda citas automáticamente.</p>
+  </div>
+  <div class="video-wrap">
+    <div class="video-thumb" id="videoThumb" onclick="loadVideo()">
+      <div class="play-btn">▶</div>
+      <p class="video-caption">Mira cómo NovaFlow AI responde mensajes de WhatsApp y agenda citas automáticamente.</p>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:32px;">
+    <button class="btn-primary" style="font-size:16px;padding:16px 36px;" onclick="window.open('https://calendly.com/ezra36240/new-meeting','_blank')">
+      📅 Reserva tu Demo Gratis de 15 Minutos
+    </button>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section style="background:var(--bg2);padding:56px 5%;" class="fade">
+  <div class="center">
+    <div class="sec-tag">Confianza en Panamá</div>
+    <h2 class="sec-title" style="font-size:clamp(22px,3vw,34px);">Negocios en Panamá Ya Usan NovaFlow AI</h2>
+  </div>
+  <div class="trust-logos">
+    <div class="trust-pill"><span>🦷</span> Clínicas Dentales</div>
+    <div class="trust-pill"><span>💆</span> Med Spas</div>
+    <div class="trust-pill"><span>✂️</span> Salones y Barberías</div>
+    <div class="trust-pill"><span>🍽️</span> Restaurantes</div>
+    <div class="trust-pill"><span>🏠</span> Agencias Inmobiliarias</div>
+    <div class="trust-pill"><span>🔧</span> Negocios de Servicios</div>
+    <div class="trust-pill"><span>❄️</span> HVAC y Plomería</div>
+    <div class="trust-pill"><span>🏥</span> Clínicas Médicas</div>
+  </div>
+  <p class="trust-note">Atendiendo negocios en Ciudad de Panamá, David, Colón y más.</p>
+</section>
+
+<!-- PROBLEM -->
+<section class="fade">
+  <div class="center">
+    <div class="sec-tag">El Problema</div>
+    <h2 class="sec-title">Tu Negocio Está Perdiendo Clientes<br>Todos los Días</h2>
+    <p class="sec-sub">La mayoría de los negocios en Panamá pierden clientes no por mal servicio — sino porque responden muy tarde o no ven los mensajes a tiempo.</p>
+  </div>
+  <div class="prob-grid">
+    <div class="prob-card"><div class="prob-icon">📵</div><h3>Llamadas Perdidas</h3><p>Un cliente llama y nadie contesta. <span class="loss">Llama a tu competencia en vez.</span> Eso es una reserva perdida cada vez.</p></div>
+    <div class="prob-card"><div class="prob-icon">🐌</div><h3>Respuestas Lentas</h3><p>Alguien te escribe al WhatsApp. Le respondes 3 horas después. <span class="loss">Ya fue a otro lugar.</span></p></div>
+    <div class="prob-card"><div class="prob-icon">💬</div><h3>WhatsApp Sin Responder</h3><p>Tu WhatsApp está lleno de mensajes sin ver. <span class="loss">Cada uno es un cliente que perdiste.</span></p></div>
+    <div class="prob-card"><div class="prob-icon">🔁</div><h3>Sin Seguimiento</h3><p>Un prospecto muestra interés pero nadie le da seguimiento. <span class="loss">Te olvida y reserva con otra persona.</span></p></div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section style="background:var(--bg2);" id="solution" class="fade">
+  <div class="sec-tag">La Solución</div>
+  <h2 class="sec-title">NovaFlow AI Lo Hace Todo<br>Automáticamente</h2>
+  <p class="sec-sub">Convertimos llamadas y mensajes perdidos en clientes con cita — sin que tengas que hacer nada.</p>
+  <div class="sol-wrap">
+    <div class="sol-list">
+      <div class="sol-item"><div class="sol-icon">📞</div><div><h4>Contesta Todas las Llamadas</h4><p>La IA contesta cada llamada, responde preguntas y agenda citas directo en tu calendario — incluso a las 2am.</p></div></div>
+      <div class="sol-item"><div class="sol-icon">💬</div><div><h4>Responde WhatsApp al Instante</h4><p>La IA responde cada mensaje de WhatsApp en segundos, califica al cliente y envía el enlace de reserva automáticamente.</p></div></div>
+      <div class="sol-item"><div class="sol-icon">🤖</div><div><h4>Captura Prospectos del Sitio Web</h4><p>Un chatbot en tu sitio web saluda a cada visitante, responde preguntas y recopila su información de contacto.</p></div></div>
+      <div class="sol-item"><div class="sol-icon">📲</div><div><h4>Recupera Llamadas Perdidas</h4><p>Si se pierde una llamada, la IA envía inmediatamente un mensaje de WhatsApp y comienza la conversación para recuperar al cliente.</p></div></div>
+      <div class="sol-item"><div class="sol-icon">🔄</div><div><h4>Da Seguimiento Automático</h4><p>Envía recordatorios, mensajes de seguimiento y solicitudes de reseñas — todo en piloto automático, siempre.</p></div></div>
+    </div>
+    <div class="chat-box">
+      <div class="chat-label-top">Conversación de IA en vivo — WhatsApp</div>
+      <div class="bubble in"><div class="bubble-who">Cliente</div>Hola! ¿Tienen disponibilidad para el jueves?</div>
+      <div class="bubble out"><div class="bubble-who">NovaFlow AI</div>¡Hola! Sí, tenemos disponibilidad el jueves a las 10am o 2pm. ¿Cuál le queda mejor?</div>
+      <div class="bubble in"><div class="bubble-who">Cliente</div>A las 10am por favor</div>
+      <div class="bubble out"><div class="bubble-who">NovaFlow AI</div>Perfecto, queda reservado para el jueves a las 10am. Le enviaré un recordatorio el día anterior ✅</div>
+      <div class="live-badge"><div class="live-dot"></div>IA activa — respondió en 4 segundos · Sin intervención humana</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="fade">
+  <div class="center">
+    <div class="sec-tag">Cómo Funciona</div>
+    <h2 class="sec-title">En Funcionamiento en 48 Horas — Nosotros Hacemos Todo</h2>
+    <p class="sec-sub">No necesitas conocimientos técnicos. Nosotros hacemos la configuración completa por ti.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-circle">1</div>
+      <div class="step-title">Reserva un Demo</div>
+      <div class="step-desc">Conocemos tu negocio, tus servicios y lo que necesitas automatizar.</div>
+    </div>
+    <div class="step">
+      <div class="step-circle">2</div>
+      <div class="step-title">Construimos tu IA</div>
+      <div class="step-desc">Entrenamos tu sistema de IA con tus servicios, precios, preguntas frecuentes y calendario. Tú no haces nada.</div>
+    </div>
+    <div class="step">
+      <div class="step-circle">3</div>
+      <div class="step-title">En Vivo en 48 Horas</div>
+      <div class="step-desc">Tu IA comienza a contestar llamadas y mensajes de WhatsApp dentro de las 48 horas de registrarte.</div>
+    </div>
+    <div class="step">
+      <div class="step-circle">4</div>
+      <div class="step-title">Más Citas Automáticamente</div>
+      <div class="step-desc">Los clientes reciben respuestas 24/7. Los prospectos reciben seguimiento. Tu agenda se llena sola.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO WE SERVE -->
+<section style="background:var(--bg2);" class="fade">
+  <div class="center">
+    <div class="sec-tag">A Quién Servimos</div>
+    <h2 class="sec-title">Diseñado para Negocios que No Pueden<br>Perder un Solo Cliente</h2>
+    <p class="sec-sub">Cualquier negocio en Panamá que recibe llamadas, mensajes de WhatsApp y consultas — y necesita responder rápido.</p>
+  </div>
+  <div class="niche-grid">
+    <div class="niche"><div class="niche-icon">🦷</div><div class="niche-name">Clínicas Dentales</div></div>
+    <div class="niche"><div class="niche-icon">💆</div><div class="niche-name">Med Spas</div></div>
+    <div class="niche"><div class="niche-icon">✂️</div><div class="niche-name">Salones</div></div>
+    <div class="niche"><div class="niche-icon">🍽️</div><div class="niche-name">Restaurantes</div></div>
+    <div class="niche"><div class="niche-icon">🏠</div><div class="niche-name">Inmobiliarias</div></div>
+    <div class="niche"><div class="niche-icon">❄️</div><div class="niche-name">HVAC</div></div>
+    <div class="niche"><div class="niche-icon">🔧</div><div class="niche-name">Plomería</div></div>
+    <div class="niche"><div class="niche-icon">🏗️</div><div class="niche-name">Contratistas</div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="fade">
+  <div class="center">
+    <div class="sec-tag">Precios</div>
+    <h2 class="sec-title">Precios Simples y Transparentes</h2>
+    <p class="sec-sub">Un pago único de configuración para construir y entrenar tu IA — luego una suscripción mensual accesible para mantenerla activa.</p>
+  </div>
+  <div class="price-grid">
+    <div class="price-card">
+      <div class="price-name">Recuperación de Llamadas Perdidas</div>
+      <div class="price-desc">Nunca pierdas un cliente por una llamada perdida. La IA les escribe al instante y comienza la conversación.</div>
+      <div class="price-setup">Configuración única: <span>$300</span></div>
+      <div class="price-monthly">$39</div>
+      <div class="price-period">por mes</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>WhatsApp inmediato en cada llamada perdida</li>
+        <li>IA inicia conversación automáticamente</li>
+        <li>Envía enlace de reserva</li>
+        <li>Cobertura 24/7</li>
+      </ul>
+      <button class="price-btn" onclick="window.open('https://calendly.com/ezra36240/new-meeting','_blank')">Comenzar</button>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Automatización de WhatsApp</div>
+      <div class="price-desc">La IA responde cada mensaje de WhatsApp en segundos — calificando prospectos y agendando clientes automáticamente.</div>
+      <div class="price-setup">Configuración única: <span>$500</span></div>
+      <div class="price-monthly">$79</div>
+      <div class="price-period">por mes</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Respuestas instantáneas de WhatsApp 24/7</li>
+        <li>Responde preguntas frecuentes automáticamente</li>
+        <li>Captura información del prospecto</li>
+        <li>Envía enlaces de reserva</li>
+        <li>Secuencias de seguimiento</li>
+      </ul>
+      <button class="price-btn" onclick="window.open('https://calendly.com/ezra36240/new-meeting','_blank')">Comenzar</button>
+    </div>
+    <div class="price-card popular">
+      <div class="pop-tag">Más Popular</div>
+      <div class="price-name">Sistema Completo de IA</div>
+      <div class="price-desc">El sistema completo — todo trabajando junto para capturar cada prospecto y llenar tu agenda automáticamente.</div>
+      <div class="price-setup">Configuración única: <span>$700</span></div>
+      <div class="price-monthly">$129</div>
+      <div class="price-period">por mes</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li>Recepcionista de IA por teléfono</li>
+        <li>Automatización de WhatsApp</li>
+        <li>Recuperación de llamadas perdidas</li>
+        <li>Chatbot para sitio web</li>
+        <li>Seguimientos automáticos</li>
+        <li>Configuración y entrenamiento incluidos</li>
+      </ul>
+      <button class="price-btn" onclick="window.open('https://calendly.com/ezra36240/new-meeting','_blank')">Comenzar →</button>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:24px;">Todos los planes incluyen soporte de incorporación · Sin contratos a largo plazo · Cancela cuando quieras</p>
+</section>
+
+<!-- GUARANTEE -->
+<section style="background:var(--bg2);" class="fade">
+  <div class="center">
+    <div class="sec-tag">Sin Riesgo</div>
+    <h2 class="sec-title">Configuración Sin Riesgo</h2>
+  </div>
+  <div class="guarantee-inner">
+    <div class="guarantee-icon">🛡️</div>
+    <div class="guarantee-title">Garantía de 30 Días</div>
+    <p class="guarantee-text">Si NovaFlow AI no te ayuda a capturar más clientes en los primeros 30 días, te devolvemos el costo de configuración. Sin preguntas, sin complicaciones. Estamos seguros de que verás resultados.</p>
+  </div>
+</section>
+
+<!-- CASE STUDY -->
+<section class="fade">
+  <div class="center">
+    <div class="sec-tag">Caso de Éxito</div>
+    <h2 class="sec-title">Resultados Reales en 30 Días</h2>
+  </div>
+  <div class="case-inner">
+    <div>
+      <div class="case-label">Lo que dijeron</div>
+      <p class="case-quote">"Antes de NovaFlow AI, perdíamos llamadas todos los días y nuestro WhatsApp siempre estaba atrasado. Ahora cada mensaje se responde en segundos y nuestra agenda está llena. Se pagó solo en la primera semana."</p>
+      <div class="author">
+        <div class="avatar">DR</div>
+        <div>
+          <div class="author-name">Dra. Rossana Méndez</div>
+          <div class="author-role">Propietaria, Clínica Dental Sonríe — Ciudad de Panamá</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="case-results-label">Resultados después de 30 días</div>
+      <div class="case-nums">
+        <div class="case-num-card"><div class="case-big">27</div><div class="case-lbl">Llamadas perdidas recuperadas automáticamente</div></div>
+        <div class="case-num-card"><div class="case-big">82</div><div class="case-lbl">Mensajes de WhatsApp gestionados por IA</div></div>
+        <div class="case-num-card"><div class="case-big">18</div><div class="case-lbl">Nuevas citas agendadas</div></div>
+        <div class="case-num-card"><div class="case-big">48h</div><div class="case-lbl">De registro a estar en vivo</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="fade">
+  <div class="center">
+    <div class="sec-tag">Preguntas Frecuentes</div>
+    <h2 class="sec-title">Preguntas Frecuentes</h2>
+    <p class="sec-sub">Todo lo que necesitas saber antes de comenzar.</p>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">¿Mis clientes sabrán que están hablando con una IA? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><p>No. El sistema está diseñado para sonar natural, útil y conversacional. Lo entrenamos con tu tono, tus servicios y tu idioma — para que suene como tu equipo. La mayoría de los clientes no notará la diferencia.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">¿Qué pasa si la IA no sabe la respuesta? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><p>La IA está entrenada con la información específica de tu negocio, por lo que maneja la mayoría de las preguntas automáticamente. Si surge algo que no puede responder, transfiere la conversación directamente a ti para que puedas continuar — ningún cliente queda esperando.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">¿Cuánto tiempo tarda la configuración? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><p>La mayoría de los sistemas están en vivo dentro de las 48 horas de registrarse. Nosotros manejamos toda la configuración — solo tienes que proporcionar la información de tu negocio (servicios, horarios, preguntas frecuentes) y nosotros entrenamos la IA e instalamos todo.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">¿Necesito conocimientos técnicos? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><p>Cero. Nosotros manejamos el 100% de la configuración técnica. No necesitas saber nada sobre IA, software o automatización. Nosotros lo construimos, lo entrenamos y te lo entregamos listo para usar.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">¿Puedo cancelar en cualquier momento? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><p>Sí. No hay contratos a largo plazo. Pagas mes a mes y puedes cancelar en cualquier momento. Estamos seguros de que querrás mantenerlo una vez que veas los resultados.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">¿Funciona en español? <span class="faq-arrow">▼</span></div>
+      <div class="faq-a"><p>Por supuesto. Todos nuestros sistemas de IA están completamente entrenados en español y funcionan de forma nativa con clientes de habla hispana. También podemos configurarlo para manejar tanto español como inglés si es necesario.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA 1 -->
+<section class="cta-section fade" id="contact">
+  <div class="cta-glow"></div>
+  <div style="position:relative;">
+    <div class="sec-tag" style="margin-bottom:18px;">Comienza Hoy</div>
+    <h2>Convierte Llamadas y Mensajes<br><span class="grad-text">En Clientes Con Cita</span></h2>
+    <p>Reserva un demo gratis de 15 minutos y te mostramos exactamente cómo funciona NovaFlow AI para tu negocio.</p>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn-primary" style="font-size:16px;padding:16px 36px;" onclick="window.open('https://calendly.com/ezra36240/new-meeting','_blank')">
+        📅 Reserva tu Demo Gratis
+      </button>
+      <button class="btn-wa" onclick="window.open('https://wa.me/50766611817','_blank')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Escríbenos por WhatsApp
+      </button>
+    </div>
+    <p class="cta-note">Demo gratis · Sin compromiso · En vivo en 48 horas · Sin conocimientos técnicos</p>
+  </div>
+</section>
+
+<!-- CTA 2 — BOTTOM -->
+<section style="background:var(--bg2);text-align:center;padding:80px 5%;" class="fade">
+  <div class="sec-tag" style="margin-bottom:18px;">¿Listo para Empezar?</div>
+  <h2 class="sec-title" style="margin-bottom:16px;">Ve Cómo NovaFlow AI Puede<br>Funcionar para Tu Negocio</h2>
+  <p style="font-size:16px;color:var(--muted);max-width:460px;margin:0 auto 32px;line-height:1.65;">Agenda una llamada de 15 minutos. Te mostramos el sistema en vivo y respondemos todas tus preguntas.</p>
+  <button class="btn-primary" style="font-size:17px;padding:17px 46px;" onclick="window.open('https://calendly.com/ezra36240/new-meeting','_blank')">
+    📅 Reserva tu Demo Gratis
+  </button>
+  <p style="margin-top:16px;font-size:13px;color:var(--muted);">Gratis · Sin contratos · Lista en 48 horas</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo">NovaFlow AI</span>
+      <p>Sistemas de automatización con IA que ayudan a los negocios en Panamá a capturar más prospectos, agendar más citas y crecer — en piloto automático.</p>
+    </div>
+    <div class="foot-col">
+      <h4>Servicios</h4>
+      <ul>
+        <li><a href="#">Recuperación de Llamadas</a></li>
+        <li><a href="#">Automatización WhatsApp</a></li>
+        <li><a href="#">Sistema Completo de IA</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Empresa</h4>
+      <ul>
+        <li><a href="#how">Cómo Funciona</a></li>
+        <li><a href="#faq">Preguntas Frecuentes</a></li>
+        <li><a href="#contact">Contacto</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Contacto</h4>
+      <ul>
+        <li><a href="https://wa.me/50766611817">WhatsApp</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Política de Privacidad</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 NovaFlow AI Panamá. Todos los derechos reservados.</span>
+    <span>Empleados de IA que trabajan 24/7 para tu negocio</span>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLOAT BUTTON -->
+<button class="wa-float" onclick="window.open('https://wa.me/50766611817','_blank')">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  WhatsApp
+</button>
+
+<script>
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('show');});},{threshold:0.08});
+document.querySelectorAll('.fade').forEach(el=>obs.observe(el));
+function toggleFaq(el){
+  const item=el.parentElement;
+  const isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(f=>f.classList.remove('open'));
+  if(!isOpen)item.classList.add('open');
+}
+function loadVideo(){
+  const t=document.getElementById('videoThumb');
+  t.innerHTML='<iframe width="100%" height="100%" src="https://www.loom.com/embed/047a0c8b6bb24c779a843464c4eea2a3?autoplay=1" frameborder="0" allow="autoplay;fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border-radius:20px;"></iframe>';
+  t.style.position='relative';
+}
+</script>
+</body>
+</html>
